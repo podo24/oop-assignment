@@ -4,7 +4,7 @@ import { CsSheet } from "@/components/chapters/CsSheet"
 import { ProjectsSheet } from "@/components/chapters/ProjectsSheet"
 import { WorkSheet } from "@/components/chapters/WorkSheet"
 import { pageOf as pageNo } from "@/content/chapters"
-import { courses } from "@/content/cs"
+import { courseCatalog } from "@/content/cs"
 import { projectById } from "@/content/projects"
 import { formatPeriod, work, workUi } from "@/content/work"
 import { useLang } from "@/lib/i18n"
@@ -19,7 +19,7 @@ const PrologueSheets = __PROLOGUE__ ? lazy(() => import("@/components/chapters/P
 // 해시가 가리키는 시트가 있는지. 각 시트 컴포넌트가 고르는 기준과 같다 (prologue는 아래에서 따로)
 const found = (r: Route) =>
   r.chapter === "work" ? work.some((w) => w.id === r.id)
-  : r.chapter === "cs" ? r.id === "talks" || courses.some((c) => c.id === r.id)
+  : r.chapter === "cs" ? r.id === "talks" || courseCatalog.has(r.id)
   : r.chapter === "projects" ? !!projectById(r.id)
   : false
 

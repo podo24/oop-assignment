@@ -4,7 +4,8 @@ import { Section } from "@/components/chapters/WorkSheet"
 import { LangChips } from "@/components/chapters/CsObjects"
 import { toneOf } from "@/components/chapters/csTone"
 import { chapters } from "@/content/chapters"
-import { courses, csUi, talks, termLabel, trackLabel, type Course } from "@/content/cs"
+import { courseCatalog, csUi, talks, termLabel, trackLabel } from "@/content/cs"
+import type { Course } from "@/lib/course/course"
 import { useLang } from "@/lib/i18n"
 import { close, open, useHashRoute } from "@/lib/useHashRoute"
 import { useLast } from "@/lib/useLast"
@@ -33,7 +34,7 @@ function CourseBody({ c }: { c: Course }) {
           <p>{t(c.work)}</p>
         </Section>
       )}
-      {!c.inProgress && !c.learned && !c.work && <p className="mt-6 text-sub">{t(s.none)}</p>}
+      {!c.hasNotes() && <p className="mt-6 text-sub">{t(s.none)}</p>}
       {c.link && (
         <button
           type="button"
@@ -71,7 +72,7 @@ function TalkList() {
 export function CsSheet() {
   const { t } = useLang()
   const route = useHashRoute()
-  const current = route?.chapter === "cs" ? (route.id === "talks" ? ("talks" as const) : courses.find((c) => c.id === route.id)) : undefined
+  const current = route?.chapter === "cs" ? (route.id === "talks" ? ("talks" as const) : courseCatalog.find(route.id) ?? undefined) : undefined
   const shown = useLast(current)
   if (!shown) return null
 

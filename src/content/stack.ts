@@ -1,5 +1,5 @@
 import { pageOf } from './chapters'
-import { courses } from './cs'
+import { courseCatalog } from './cs'
 import { projectById } from './projects'
 import type { L } from './types'
 import { work } from './work'
@@ -54,7 +54,7 @@ export type Entry = { name: string | L; learning: boolean; taking: boolean; prim
 function resolve(r: Ref): ResolvedRef | null {
   const page = pageOf(r.chapter)
   const label =
-    r.chapter === 'cs' ? courses.find((c) => c.id === r.id)?.name
+    r.chapter === 'cs' ? courseCatalog.find(r.id)?.name
     : r.chapter === 'projects' ? projectById(r.id)?.title
     : r.chapter === 'work' ? work.find((w) => w.id === r.id)?.org
     : prologue.find((p) => p.id === r.id)?.title
@@ -65,7 +65,7 @@ export const stackEntries: Entry[] = terms.flatMap((term) => {
   const refs = term.refs.flatMap((r) => resolve(r) ?? []).sort((a, b) => a.page - b.page)
   if (!refs.length) return []
   // "(수강 중)"은 저장하지 않고 계산한다: 모든 ref가 수강 중인 CS 과목일 때
-  const taking = refs.every((r) => r.chapter === 'cs' && courses.find((c) => c.id === r.id)?.inProgress)
+  const taking = refs.every((r) => r.chapter === 'cs' && courseCatalog.find(r.id)?.inProgress)
   return [{ name: term.name, learning: !!term.learning, taking, primary: !!term.primary, refs }]
 })
 

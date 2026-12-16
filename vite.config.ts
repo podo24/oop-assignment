@@ -28,7 +28,7 @@ async function buildSummary(server?: ViteDevServer) {
   const own = server ?? (await createServer({ configFile: false, define, resolve: { alias }, appType: "custom", logLevel: "silent", server: { middlewareMode: true } }));
   try {
     const load = (f: string) => own.ssrLoadModule(`/src/content/${f}.ts`);
-    const [{ projects }, { work, formatPeriod }, { prologue }, { stackSections }, { courses }] = await Promise.all(
+    const [{ projects }, { work, formatPeriod }, { prologue }, { stackSections }, { courseCatalog }] = await Promise.all(
       ["projects", "work", "prologue", "stack", "cs"].map(load),
     );
     // 기사 소제목마다 첫 문장만 싣는다: 무엇을 왜 그렇게 했는지가 보이되 요약은 짧게
@@ -38,7 +38,7 @@ async function buildSummary(server?: ViteDevServer) {
       `<h3>${esc(p.title.ko)}</h3><p>${esc(p.deck.ko)}</p>${list(p.sections.map((x: any) => `${x.heading.ko}: ${first(x.body.ko)}`))}`;
     const sections = [
       ["Projects", projects.map(article).join("")],
-      ["CS", list(courses.map((c: any) => c.name.ko))],
+      ["CS", list(courseCatalog.getAll().map((c: any) => c.name.ko))],
       ["Work", list(work.map((w: any) => `${w.org.ko} · ${w.role.ko} · ${formatPeriod(w.period, "ko")}`))],
       ...(siteConfig.chapters.prologue ? [["Where It Began", list(prologue.map((p: any) => p.title.ko))]] : []),
       ["Index", stackSections.map((sec: any) => `<h3>${sec.title.ko}</h3><p>${esc(sec.entries.map((e: any) => (typeof e.name === "string" ? e.name : e.name.ko)).join(", "))}</p>`).join("")],

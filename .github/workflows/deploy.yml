@@ -26,6 +26,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # 과목 데이터가 잘못됐으면 배포 전에 멈춘다
+      - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         with:

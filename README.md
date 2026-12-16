@@ -1,38 +1,120 @@
-# Podo — A Book of Life
+# OOP 과제 - 포트폴리오 과목 필터 개선
 
-이정빈의 포트폴리오 "Podo — A Book of Life"입니다. https://podo24.github.io/
+202501190 이정빈
 
-## 기술 스택
+> **목표** : 포트폴리오 CS 챕터의 과목 필터를 클래스로 나눠서 역할을 분리한다
 
-- React 19, TypeScript 6
-- Vite 8
-- Tailwind CSS 4
-- 린트는 oxlint, 사진 처리는 sharp를 씁니다.
+# 1. 기존 구조
 
-## 명령어
+## 1.1 기존 코드
 
-```sh
-npm ci            # 의존성 설치
-npm run dev       # 개발 서버
-npm run build     # 타입 검사 후 프로덕션 빌드 (dist/)
-npm run lint      # oxlint
-npm run photos    # privates/의 원본 사진을 줄이고 WebP로 변환해 src/assets/photos/에 저장
+- 과목을 객체 배열(`courses`)로 두고 `CsChapter.tsx` 안에서 바로 걸렀음
+
+```tsx
+const [term, setTerm] = useState<Term | null>(null)     // 데스크톱 학기
+const [track, setTrack] = useState<Track | null>(null)  // 분야
+const [mTerm, setMTerm] = useState<Term | null>(null)   // 모바일 학기
+const shown  = courses.filter((c) => (!term  || c.term === term)  && (!track || c.track === track))
+const mShown = courses.filter((c) => (!mTerm || c.term === mTerm) && (!track || c.track === track))
 ```
 
-`npm run photos`는 EXIF와 위치 메타데이터를 출력에 넣지 않습니다.
+## 1.2 문제점
 
-## 폴더 구조
+- 데스크톱, 모바일에 같은 필터 코드가 두 번씩 있음
+- 학기는 따로, 분야는 같이 저장해서 모바일에서 학기를 바꾸면 데스크톱 분야도 같이 풀림
+- 과목 데이터를 검사하지 않음. id가 겹치거나 이름이 비어도 그대로 화면에 나옴
 
-- `src/content/`: 사이트의 모든 글과 데이터
-- `src/components/chapters/`: 챕터마다 컴포넌트 하나
-- `src/components/book/`: 책 형태를 만드는 공용 부품
-- `src/site.config.ts`: 사이트 주소, 검색 색인 여부, Prologue 챕터 표시 여부, 연락처, AI 협업 표기 여부
-- `public/404.html`: 없는 주소 안내. GitHub Pages는 저장소 이름의 대소문자를 가리므로, `/polyfold/`처럼 대소문자만 다른 주소로 들어오면 이 페이지가 `/PolyFold/`로 넘긴다 (뒤 경로·`#` 공유 링크 유지)
+# 2. 수정 사항
 
-## 배포
+## 2.1 수정 파일
 
-`main` 브랜치에 push하면 GitHub Actions가 빌드해 GitHub Pages에 배포합니다.
+- `src/lib/course/course.ts` **(신규)** - Course
+- `src/lib/course/catalog.ts` **(신규)** - CourseCatalog
+- `src/lib/course/filter.ts` **(신규)** - CourseFilter
+- `tests/course.test.ts` **(신규)** - 단위 테스트
+- `src/components/chapters/CsChapter.tsx` **(수정)** - 직접 거르던 코드를 CourseFilter로 교체
+- 수정 전 코드와 비교 : https://github.com/podo24/oop-assignment/compare/72c5752...main
 
-## 제작
+## 2.2 객체 구조
 
-기획·디자인 방향·콘텐츠·검수는 직접 했고, 코드는 AI와 함께 작성했습니다.
+- **Course** : 과목 1개
+    - 생성할 때 데이터를 검사함 (id 형식, 빈 이름, 수강 중인데 배운 내용이 있는 경우, 언어 중복)
+    - `matches(term, track)` 으로 조건에 맞는지 확인
+- **CourseCatalog** : 전체 과목 목록
+    - id 중복, 없는 학기/분야를 쓰는 과목은 거부함
+    - 처음 만들 때만 과목을 넣고, 밖으로는 복사본만 줌
+- **CourseFilter** : 현재 선택한 학기, 분야
+    - 같은 버튼을 다시 누르면 해제
+    - 학기를 바꾸면 분야는 전체로 초기화
+    - 없는 학기/분야는 거부함
+
+## 2.3 동작 순서
+
+![동작 순서](images/flow.png)
+
+1. 화면(공책, 색인 탭, 칩)에서 누른 값을 CsChapter로 넘김
+2. CsChapter가 `filter.clickTerm()` 호출
+3. CourseFilter가 카탈로그에 있는 학기인지 확인하고 새 필터를 만듦
+4. 카탈로그에서 과목을 받아 과목마다 `matches()` 로 확인
+5. 결과를 데스크톱 카드, 모바일 덱에 똑같이 넘김
+
+- 새 과목은 `src/content/cs.ts` 에 하나만 추가하면 됨. 다른 코드는 수정할 필요 없음
+
+## 2.4 적용한 개념
+
+- **캡슐화** : 과목 규칙은 Course, 목록 규칙은 CourseCatalog, 조건 규칙은 CourseFilter에 모아둠
+- **포함** : 필터가 카탈로그를, 카탈로그가 과목을 가짐
+    - 수강 중/수강 완료 과목은 차이가 `inProgress` 하나 뿐이라 상속은 쓰지 않았음
+
+## 2.5 설계 결정
+
+- **필터는 값을 바꾸지 않고 새 객체를 돌려줌**
+    - React useState는 새 객체가 들어와야 다시 그려짐
+    - 잘못된 요청으로 에러가 나도 기존 필터는 그대로 남음
+- **데스크톱과 모바일이 필터 하나를 같이 씀**
+    - 필터 코드가 하나만 남고, 둘이 꼬이는 문제가 없어짐
+
+# 3. 테스트 결과
+
+## 3.1 단위 테스트
+
+- `npm test` 로 실행, 21개 모두 통과
+
+| 통과 | 항목 | 상세 |
+| --- | --- | --- |
+| ✅ | 조건 선택 | 2025-2 + 수학 선택 시 두 조건 다 맞는 과목만 나옴 |
+| ✅ | 학기 변경 | 학기를 바꾸면 분야가 전체로 돌아감 |
+| ✅ | 선택 해제 | 같은 버튼을 두 번 누르면 처음 전체 목록으로 돌아옴 |
+| ✅ | 결과 없음 | 2026-2 + 수학은 빈 목록 |
+| ✅ | 잘못된 요청 | 없는 학기, 분야는 에러. 기존 필터 값과 결과는 그대로 |
+| ✅ | 잘못된 데이터 | 빈 이름, 잘못된 id, id 중복은 생성 시 에러 |
+| ✅ | 원본 유지 | 필터를 여러 번 바꿔도 원본 목록, 순서 그대로 |
+| ✅ | 과목 추가 | 과목 하나를 추가하면 과목 수, 필터 결과에 반영됨 |
+
+## 3.2 전후 비교
+
+- 수정 전, 후 페이지를 각각 띄워 데스크톱, 모바일에서 같은 순서로 눌러봄
+- 모든 단계에서 나오는 과목이 같았음
+
+```
+단계  조작                          과목 수 (전 / 후)
+0     처음                          27 / 27
+1     2025 2학기                     7 / 7
+2     수학                           2 / 2
+3     2026 2학기 (분야 초기화)        5 / 5
+4     수학                           0 / 0
+5     2026 2학기 다시 누름 (해제)    27 / 27
+```
+
+# 4. 다른 방법과 비교
+
+- useState만 사용 : 코드는 짧지만 화면마다 같은 코드를 또 써야 하고 데이터 검사가 없음
+- 클래스로 분리 : 규칙을 고칠 곳이 한 군데이고 테스트로 바로 확인 가능
+    - 대신 파일이 늘었음
+    - 데이터 오류는 타입 검사가 아니라 실행해야 잡힘. 그래서 배포 전에 테스트를 돌리게 함
+
+# 5. 참고
+
+- 테스트는 Node.js 기본 `node:test` 사용
+- 동작 순서 그림은 Mermaid로 그림 (`images/flow.mmd`)
+- AI를 사용한 부분 - 코드 작성과 테스트에 도움을 받았습니다.

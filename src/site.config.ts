@@ -1,6 +1,6 @@
 export const siteConfig = {
   // 배포 주소. vite base·canonical·sitemap·robots가 전부 여기서 파생된다
-  siteUrl: 'https://podo24.github.io/',
+  siteUrl: 'https://podo24.github.io/oop-assignment/',
   seo: {
     // false: 검색엔진 색인 제외 (링크 미리보기는 유지)
     indexable: false,

@@ -1,6 +1,7 @@
 import { Paperclip, Pencil, Ticket } from "lucide-react"
 import { BINDER, toneOf } from "@/components/chapters/csTone"
-import { courses, csUi, talks, termLabel, terms, trackLabel, tracks, type Course, type Term, type Track } from "@/content/cs"
+import { courseCatalog, csUi, talks, termLabel, trackLabel, type Term, type Track } from "@/content/cs"
+import type { Course } from "@/lib/course/course"
 import { useLang } from "@/lib/i18n"
 import { open } from "@/lib/useHashRoute"
 import { cn, rem } from "@/lib/utils"
@@ -47,20 +48,20 @@ export function Binder({ className }: { className?: string }) {
 
 /* ───────── 학기 공책 4권 ───────── */
 
-export function Notebooks({ term, onChange, className }: { term: Term | null; onChange: (t: Term | null) => void; className?: string }) {
+export function Notebooks({ term, onPick, className }: { term: Term | null; onPick: (t: Term) => void; className?: string }) {
   const { t } = useLang()
   return (
     <div role="group" aria-label={t(csUi.termsLabel)} className={cn("flex flex-col gap-2.5", className)}>
-      {terms.map((x, i) => {
+      {courseCatalog.terms.map((x, i) => {
         const active = term === x.id
         const writing = x.id === "2026-2"
-        const n = courses.filter((c) => c.term === x.id).length
+        const n = courseCatalog.countIn(x.id)
         return (
           <button
             key={x.id}
             type="button"
             aria-pressed={active}
-            onClick={() => onChange(active ? null : x.id)}
+            onClick={() => onPick(x.id)}
             className={cn(
               obj,
               "relative flex h-[5.25rem] w-full items-center rounded-l-sm rounded-r-md text-left text-ink shadow-obj",
@@ -94,11 +95,11 @@ export function Notebooks({ term, onChange, className }: { term: Term | null; on
 // "·" 뒤에서만 줄을 바꾸게 한다 (한글 keep-all은 중점에서 끊지 않는다)
 const soft = (s: string) => s.replace(/·/g, "·​")
 
-export function IndexTabs({ track, onChange, className }: { track: Track | null; onChange: (t: Track | null) => void; className?: string }) {
+export function IndexTabs({ track, onPick, className }: { track: Track | null; onPick: (t: Track | null) => void; className?: string }) {
   const { t } = useLang()
   const items: { id: Track | null; label: string; tone: string }[] = [
     { id: null, label: t(csUi.all), tone: "var(--paper-2)" },
-    ...tracks.map((x) => ({ id: x.id, label: t(x.label), tone: toneOf[x.id] })),
+    ...courseCatalog.tracks.map((x) => ({ id: x.id, label: t(x.label), tone: toneOf[x.id] })),
   ]
   return (
     <div role="group" aria-label={t(csUi.tracksLabel)} className={cn("flex flex-col gap-1.5", className)}>
@@ -109,7 +110,7 @@ export function IndexTabs({ track, onChange, className }: { track: Track | null;
             key={x.id ?? "all"}
             type="button"
             aria-pressed={active}
-            onClick={() => onChange(active ? null : x.id)}
+            onClick={() => onPick(x.id)}
             className={cn(
               obj,
               "flex h-[5.125rem] w-full items-center rounded-r-lg px-3 text-left text-[0.8125rem] leading-tight text-ink shadow-obj ring-1 ring-ink/20",

@@ -1,0 +1,5 @@
+flowchart LR
+    A[버튼 클릭] --> B[CsChapter]
+    B -->|clickTerm| C[CourseFilter]
+    C -->|getAll| D[CourseCatalog]
+    C -->|matches| E[Course]

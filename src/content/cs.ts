@@ -1,9 +1,13 @@
+import { CourseCatalog } from '../lib/course/catalog.ts'
 import type { L } from './types.ts'
 
 export type Track = 'math' | 'programming' | 'dsa' | 'systems' | 'data-ai' | 'general'
 export type Term = '2025-1' | '2025-2' | '2026-1' | '2026-2'
 
-export type Course = {
+export type CourseLink = { chapter: 'projects'; id: string; label: L }
+
+// 과목 데이터 형식. 검사는 Course 클래스(src/lib/course/course.ts)에서 한다
+export type CourseData = {
   id: string
   name: L // 수강 내역 표기 그대로 (한글명 / 영문명)
   term: Term
@@ -15,7 +19,7 @@ export type Course = {
   /** 대표 과제 */
   work?: L
   /** 프로젝트 챕터로 이어지는 책갈피 */
-  link?: { chapter: 'projects'; id: string; label: L }
+  link?: CourseLink
   /** 수강 중 (learned를 쓰지 않는다) */
   inProgress?: boolean
 }
@@ -39,10 +43,8 @@ export const tracks: { id: Track; label: L }[] = [
   { id: 'general', label: { ko: '교양', en: 'General' } },
 ]
 
-export const termLabel = (id: Term) => terms.find((x) => x.id === id)!.label
-export const trackLabel = (id: Track) => tracks.find((x) => x.id === id)!.label
-
-export const courses: Course[] = [
+// 새 과목은 여기에 하나 추가하면 끝. 화면들은 전부 courseCatalog에서 읽는다
+const courseRecords: CourseData[] = [
   // ───── 2025-1 ─────
   {
     id: 'ai-intro', term: '2025-1', track: 'data-ai',
@@ -211,6 +213,11 @@ export const courses: Course[] = [
   { id: 'oop', term: '2026-2', track: 'programming', inProgress: true, langs: ['Java', 'Python'], name: { ko: '객체지향프로그래밍', en: 'Object-Oriented Programming' } },
   { id: 'mobile-programming', term: '2026-2', track: 'programming', inProgress: true, langs: ['Kotlin'], name: { ko: '모바일프로그래밍', en: 'Mobile Programming' } },
 ]
+
+// 규칙에 안 맞는 과목이 있으면 여기서 에러가 난다 (npm test에서 먼저 잡힘)
+export const courseCatalog = new CourseCatalog(courseRecords, terms, tracks)
+export const termLabel = (id: Term) => courseCatalog.termLabel(id)
+export const trackLabel = (id: Track) => courseCatalog.trackLabel(id)
 
 export type Talk = {
   date: string // 'YYYY.MM'
