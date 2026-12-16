@@ -1,0 +1,42 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 배포 중인 실행은 끝까지 둔다 (GitHub의 Pages 예제와 같다). 끊으면 반쯤 배포된 채로 남을 수 있다
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # 빌드와 배포를 나눈다: 배포 단계가 GitHub 쪽 일시 오류로 실패하면 "Re-run failed jobs"로 배포만 다시 돌리면 된다 (빌드 결과를 다시 쓴다)
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

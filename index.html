@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--seo-head-->
+    <!-- 기본은 OS 설정을 따른다(light dark). 독서등 토글로 고정하면 아래 스크립트와 theme.tsx가 only light/dark로 바꾸고, CSS color-scheme이 이 값을 따른다.
+         낮을 only light로 두는 이유: 브라우저가 다크일 때 그냥 light면 크롬 자동 다크 모드가 낮 화면을 멋대로 어둡게 칠한다 -->
+    <meta name="color-scheme" content="light dark" />
+    <!-- 자체 밤 팔레트가 있으니 Dark Reader 확장이 색을 바꾸지 않게 한다 -->
+    <meta name="darkreader-lock" />
+    <meta name="theme-color" content="#F6F2E9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#262E3D" media="(prefers-color-scheme: dark)" />
+    <!-- JS가 켜진 방문자는 React가 마운트되기 전까지 요약 HTML을 숨긴다. 클래스는 아래 스크립트가 붙이므로 JS가 꺼지면 요약이 그대로 보인다 -->
+    <style>
+      .js [data-seo-summary] { display: none; }
+    </style>
+    <!-- 깜빡임 방지: 저장된 테마를 그리기 전에 적용한다 (규칙은 src/lib/theme.tsx와 같다). 저장소를 못 읽어도 나머지는 적용된다 -->
+    <script>
+      (function () {
+        var d = document.documentElement, t = null;
+        d.classList.add('js');
+        // --unscale = 기본 글자 크기 / 루트 글자 크기 (index.css의 1024px 이상 규칙 clamp(100%, 1.1vw, 150%)와 같은 계산).
+        // 기본 글자 크기는 스타일시트가 오기 전 지금 읽는다 (= 사용자의 브라우저 설정)
+        var base = parseFloat(getComputedStyle(d).fontSize) || 16;
+        var unscale = function () {
+          var w = innerWidth, r = w >= 1024 ? Math.min(base * 1.5, Math.max(base, w * 0.011)) : base;
+          d.style.setProperty('--unscale', String(base / r));
+        };
+        unscale();
+        addEventListener('resize', unscale);
+        try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = null;
+        d.classList.toggle('dark', t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+        if (t) {
+          document.querySelector('meta[name="color-scheme"]').content = t === 'light' ? 'only light' : t;
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = t === 'dark' ? '#262E3D' : '#F6F2E9'; });
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"><!--seo-summary--></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

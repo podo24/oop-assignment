@@ -1,0 +1,465 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource/nanum-pen-script/400.css";
+@import "@fontsource/jetbrains-mono/latin-400.css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* design tokens (RULES.md §2) */
+  --paper: #F6F2E9;
+  --paper-2: #EFE9DC;
+  --ink: #1E2A44;
+  --sub: #5B6478;
+  --line: #E3DBCB;
+  --blue: #AFC8E6;
+  --blue-deep: #3A5A8C;
+  --green: #B5CDB0;
+  --green-deep: #3F6B57;
+  --wood: #D9C9AC;
+  --sticky: #F4E7A6;
+  --star: transparent;
+  --bulb: #E9E1CF;
+  /* 커피 도장·범례: 밝은 모드는 볶은 원두색, 밤은 wood를 밝게. 회색으로 보이지 않게 채도를 남긴다 */
+  --coffee: #7B5539;
+  /* 파스텔 면 위 텍스트 (모드 무관, RULES.md §2) */
+  --ink-fixed: #1E2A44;
+  /* 스크롤바 손잡이: 종이(paper·paper-2)와 3:1 이상 */
+  --scroll-thumb: color-mix(in srgb, var(--ink) 55%, transparent);
+  --scroll-thumb-hover: color-mix(in srgb, var(--ink) 70%, transparent);
+
+  /* motion (RULES.md §5) */
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-slow: 450ms;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+
+  /* 큰 화면에서 루트 글자 크기(1.1vw)가 커져도 장 제목 줄은 16px 기준 크기로 둔다: = 16px / 루트 글자 크기.
+     index.html 스크립트가 화면 폭으로 계산해 넣는다 (1024px 미만은 1). 고정 장면의 캔버스는 화면 높이에 맞춰지므로,
+     이 줄이 화면 폭 따라 커지면 그만큼 캔버스가 작아진다. 책 머리글은 작아 보여 루트 크기를 그대로 따른다 */
+  --unscale: 1;
+  /* 장 제목 줄 배율: 16px 기준(--unscale)까지 줄이면 제목이 제목 같지 않아, 화면 크기와 16px 기준의 중간에 둔다 */
+  --chapter-zoom: calc((1 + var(--unscale)) / 2);
+
+  /* 책 머리글 높이. sticky top, 장면 높이 계산이 모두 이 값을 쓴다 */
+  --head-h: 4rem;
+
+  /* 페이지 프레임(D49): 책 머리글 안쪽 행·표지·챕터 헤더·캔버스·챕터 본문이 모두 이 폭을 쓴다.
+     --chapter-head-h = 고정 장면에서 캔버스 위 영역(위 여백 .75 + 헤더 행 4.4 + 아래 여백 .75 rem, --chapter-zoom 배율) */
+  --frame-pad: 1rem;
+  --chapter-head-h: calc(5.9rem * var(--chapter-zoom));
+  --frame-w: min(75rem, calc(100vw - 2 * var(--frame-pad)));
+  /* 표지 폭(D77): 고정 장면이 없으므로 화면 높이 제한을 받지 않는다. 표지에 있는 동안 머리글도 이 폭을 쓴다 */
+  --cover-w: min(75rem, calc(100vw - 2 * var(--frame-pad)));
+
+  /* shadcn -> tokens */
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--paper-2);
+  --card-foreground: var(--ink);
+  --popover: var(--paper-2);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: var(--paper-2);
+  --secondary-foreground: var(--ink);
+  --muted: var(--paper-2);
+  --muted-foreground: var(--sub);
+  --accent: var(--blue);
+  --accent-foreground: #1E2A44;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--blue-deep);
+  --radius: 0.75rem;
+}
+
+/* 페이지 전체 color-scheme(스크롤바·폼 컨트롤·기본 바탕): 기본은 OS 설정을 따르고,
+   독서등 토글로 고정하면 <meta name="color-scheme">(index.html·theme.tsx가 맞춘다)를 따른다 */
+:root {
+  color-scheme: light dark;
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="only light"]) {
+    color-scheme: only light;
+  }
+}
+
+/* 밤 팔레트. JS가 켜지면 theme.tsx가 붙이는 .dark로, JS가 꺼져 있으면(요약 HTML만 보일 때) OS 설정으로 적용한다 */
+.dark {
+  @apply palette-dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.js) {
+    @apply palette-dark;
+  }
+}
+
+@utility palette-dark {
+  --paper: #262E3D;
+  --paper-2: #2D3647;
+  --ink: #ECE5D5;
+  --sub: #A9B1C1;
+  --line: #2D3647;
+  --blue: #6F8DB8;
+  --blue-deep: #AFC8E6;
+  --green: #6F9482;
+  --green-deep: #B5CDB0;
+  --wood: #3A4458;
+  --sticky: #F4E7A6;
+  --star: #ECE5D5;
+  --bulb: #F6E3A8;
+  --coffee: color-mix(in srgb, var(--wood) 30%, var(--sticky));
+  --scroll-thumb: color-mix(in srgb, var(--ink) 45%, transparent);
+  --scroll-thumb-hover: color-mix(in srgb, var(--ink) 60%, transparent);
+
+  --destructive: oklch(0.704 0.191 22.216);
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+  /* Instrument Serif에 한글 글리프가 없어 Pretendard로 폴백 */
+  --font-serif: 'Instrument Serif', 'Pretendard Variable', Pretendard, serif;
+  /* 손글씨 조각이 오기 전 잠깐 쓰는 글꼴. cursive로 두면 한국어 윈도우·웨일에서 궁서체로 보여, 본문과 같은 고딕으로 둔다 */
+  --font-hand: 'Nanum Pen Script', 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-num: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-sub: var(--sub);
+  --color-line: var(--line);
+  --color-blue: var(--blue);
+  --color-blue-deep: var(--blue-deep);
+  --color-green: var(--green);
+  --color-green-deep: var(--green-deep);
+  --color-wood: var(--wood);
+  --color-sticky: var(--sticky);
+  --color-star: var(--star);
+  --color-bulb: var(--bulb);
+  --color-coffee: var(--coffee);
+  --color-ink-fixed: var(--ink-fixed);
+
+  --shadow-obj: 0 1px 2px rgb(30 42 68 / .08), 0 6px 16px rgb(30 42 68 / .08);
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* 큰 화면(D47): 루트 글자 크기가 화면 폭에 비례해 커진다. 크기 단위는 전부 rem이라 레이아웃이 함께 커진다 (1440px 이하는 16px) */
+@media (min-width: 1024px) {
+  html {
+    /* 브라우저 기본 글자 크기(보통 16px)를 기준으로 1~1.5배: 사용자가 기본 크기를 키웠으면 그만큼 함께 커진다 (px로 고정하면 무시된다) */
+    font-size: clamp(100%, 1.1vw, 150%);
+  }
+}
+
+/* 좌우 여백은 폭에 따라 커지고, 고정 장면이 있는 화면(ChapterScene의 desktop 조건과 같다)에서는 5:3 캔버스가 화면 높이에 맞춰 줄어드는 폭이 프레임을 정한다 */
+@media (min-width: 640px) {
+  :root {
+    --frame-pad: 1.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --frame-pad: calc(2.5rem * var(--unscale));
+  }
+}
+@media (min-width: 1024px) and (min-height: 700px) {
+  :root {
+    --frame-w: min(75rem, calc(100vw - 2 * var(--frame-pad)), calc((100svh - var(--head-h) - var(--chapter-head-h) - var(--frame-pad)) * 5 / 3));
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    /* 고정된 책 머리글 밑으로 포커스·스크롤 대상이 숨지 않게 (WCAG 2.4.11) */
+    scroll-padding-top: calc(var(--head-h) + 0.5rem);
+  }
+  body {
+    @apply bg-paper text-ink;
+    word-break: keep-all;
+    /* 글은 마지막 줄에 한 단어만 남지 않게 (상속된다). 제목은 줄 길이를 고르게 */
+    text-wrap: pretty;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    text-wrap: balance;
+  }
+}
+
+/* 질감·장식 유틸 */
+@utility font-num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+@utility bg-grid {
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 2rem 2rem;
+}
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 2px color-mix(in srgb, var(--ink) 50%, transparent);
+}
+@utility tape-edge {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.1875rem) 25%, 100% 50%, calc(100% - 0.1875rem) 75%, 100% 100%, 0 100%, 0.1875rem 75%, 0 50%, 0.1875rem 25%);
+}
+
+@keyframes twinkle {
+  from { opacity: 0.25; }
+  to { opacity: 1; }
+}
+@keyframes sway {
+  25% { rotate: -7deg; }
+  60% { rotate: 5deg; }
+  100% { rotate: 0deg; }
+}
+@keyframes shoot {
+  0% { opacity: 0; translate: 0 0; }
+  15% { opacity: 1; }
+  100% { opacity: 0; translate: 13.75rem 8.75rem; }
+}
+
+/* 움직임 줄이기: 위치·크기·회전·너비가 바뀌는 전환만 끄고 색·투명도·그림자 전환은 남긴다 (오브제는 제자리에서 나타나고 사라진다).
+   키프레임 애니메이션은 쓰는 곳마다 motion-safe:/motion-reduce:로 다룬다. JS 애니메이션·부드러운 스크롤은 각 코드가 설정을 확인한다 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow !important;
+  }
+}
+
+/* 오브제 그림자 (투명 PNG/WebP용, RULES §4 shadow-obj와 같은 값) */
+@utility drop-obj {
+  filter: drop-shadow(0 1px 2px rgb(30 42 68 / .08)) drop-shadow(0 6px 16px rgb(30 42 68 / .08));
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* 코르크 게시판: wood를 종이 쪽으로 밝히고(밤엔 어둡게) 작은 점 노이즈를 얹는다 */
+@utility bg-cork {
+  background-color: color-mix(in srgb, var(--wood) 55%, var(--paper));
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .26 0 0 0 0 .16 0 0 0 1.9 -.8'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+}
+
+/* 실물 오브제 안쪽: 밤에도 낮 팔레트로 고정한다. 값은 :root와 같다 (objectColors.ts의 Prologue 오브제와 같은 규칙). */
+@utility obj-light {
+  --paper: #F6F2E9;
+  --paper-2: #EFE9DC;
+  --ink: #1E2A44;
+  --sub: #5B6478;
+  --line: #E3DBCB;
+  --blue: #AFC8E6;
+  --blue-deep: #3A5A8C;
+  --green: #B5CDB0;
+  --green-deep: #3F6B57;
+  --wood: #D9C9AC;
+  --coffee: #7B5539;
+}
+
+/* 밤하늘 시차: 문서 스크롤(0 → 끝)에 맞춰 레이어를 (스크롤 가능 거리 × --par)만큼 올린다. 스크롤 스레드에서 돈다 (NightSky가 지원할 때만 sky-scroll을 단다) */
+@keyframes sky-parallax {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, calc(var(--sky-travel, 0px) * var(--par) * -1), 0); }
+}
+.sky-scroll .sky-layer {
+  animation: sky-parallax linear both;
+  animation-timeline: scroll(root block);
+}
+
+/* Projects 펼침면 진행도. 상속되지 않게 등록해, 넘어가는 장에 걸어도 그 안의 글자들은 스타일을 다시 계산하지 않는다 */
+@property --pos {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes stamp {
+  from { opacity: 0; scale: 1.6; }
+  to { opacity: 0.9; scale: 1; }
+}
+
+/* 복사 알림(빨간 연필 체크): 2초 동안 보이다가 끝에 옅어진다. 글씨가 먼저, 체크는 그 뒤에 그려진다 */
+@keyframes copied-fade {
+  0%, 82% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes copied-word {
+  from { opacity: 0; translate: -3px 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+/* 체크 표시가 왼쪽에서 오른쪽으로 그려진다 (path에 pathLength=1, stroke-dasharray=1) */
+@keyframes check-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes reel {
+  to { rotate: 360deg; }
+}
+
+/* 넓은 종이 면 (바인더 페이지 등). 밤엔 "독서등 아래 종이": 색은 그대로 두고 밝기만 낮춘 뒤, 가장자리 비네트를 얹는다. 빛은 클립 램프(ClipLamp)가 낸다.
+   요소는 positioned여야 하고(absolute·relative), 내용은 그 위에 얹히는 오버레이 아래에서 읽힌다. */
+.dark .paper-surface {
+  filter: brightness(.92);
+}
+.dark .paper-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 120px rgb(20 26 38 / .2);
+}
+
+/* 덮인 양장본 (Colophon 저자 카드). 표지는 색인 카드와 같은 종이(낮 paper, 밤 paper-2)이고,
+   오른쪽·아래로 7px 책장 단면(.book-fore·.book-foot), 그 뒤로 뒤표지가 1px 더 보이며, 아래로 리본 책갈피(.book-ribbon)가 늘어진다.
+   왼쪽엔 책등 쪽 경첩 홈, 안쪽엔 옅은 테. 요소는 positioned여야 한다 */
+@utility book-cover {
+  --page: #F1EADB;
+  --page-line: #D6CAB2;
+  --back: var(--wood);
+  --frame: rgb(30 42 68 / .12);
+  --drop: rgb(30 42 68 / .2);
+  --ribbon: #C9564C;
+  --ribbon-dark: #A8443B;
+  background-image: linear-gradient(90deg,
+    rgb(0 0 0 / .06) 0 3px, rgb(0 0 0 / .02) 3px 14px, rgb(0 0 0 / .1) 14px 15px, rgb(255 255 255 / .5) 15px 16px, transparent 16px);
+  outline: 1px solid var(--frame);
+  outline-offset: -12px;
+  box-shadow: 8px 6px 0 var(--back), 0 18px 30px -12px var(--drop);
+}
+.dark .book-cover {
+  --page: #ADA592;
+  --page-line: #857E70;
+  --back: #1F2633;
+  --frame: rgb(236 229 213 / .1);
+  --drop: rgb(0 0 0 / .45);
+  --ribbon: #C45F55;
+  --ribbon-dark: #A24C44;
+  background-image: linear-gradient(90deg,
+    rgb(0 0 0 / .22) 0 3px, rgb(0 0 0 / .08) 3px 14px, rgb(0 0 0 / .25) 14px 15px, rgb(255 255 255 / .06) 15px 16px, transparent 16px);
+  box-shadow: inset 0 0 0 1px rgb(236 229 213 / .08), 8px 6px 0 var(--back), 0 18px 30px -12px var(--drop);
+}
+.book-fore,
+.book-foot,
+.book-ribbon {
+  position: absolute;
+  pointer-events: none;
+}
+/* 오른쪽 책장 단면: 비스듬히 7px × 5px 물러난다. 종이 한 장 한 장이 세로줄로 보인다 */
+.book-fore {
+  left: 100%;
+  top: 0;
+  width: 7px;
+  height: calc(100% + 5px);
+  clip-path: polygon(0 0, 100% 5px, 100% 100%, 0 calc(100% - 5px));
+  background: linear-gradient(90deg, rgb(0 0 0 / .2), transparent 70%), repeating-linear-gradient(90deg, var(--page) 0 1px, var(--page-line) 1px 2px);
+}
+/* 아래 책장 단면 */
+.book-foot {
+  left: 0;
+  top: 100%;
+  width: calc(100% + 7px);
+  height: 5px;
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 100%, 7px 100%);
+  background: linear-gradient(180deg, rgb(0 0 0 / .3), rgb(0 0 0 / .1)), repeating-linear-gradient(180deg, var(--page) 0 1px, var(--page-line) 1px 2px);
+}
+/* 책장 사이에서 아래로 늘어진 리본. 폭 넓게, 끝은 얕은 V로 자른다 (가늘고 깊게 파면 뱀 혀처럼 보인다).
+   가운데가 살짝 밝은 비단 광택, 위쪽은 책장 밑으로 들어가는 그늘 */
+.book-ribbon {
+  left: 2.5rem;
+  top: calc(100% + 5px);
+  width: 22px;
+  height: 52px;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / .28), transparent 8px),
+    linear-gradient(90deg, var(--ribbon-dark), var(--ribbon) 35%, color-mix(in srgb, var(--ribbon) 80%, white) 50%, var(--ribbon) 65%, var(--ribbon-dark));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 7px), 0 100%);
+}
+
+/* 영수증 아래쪽 톱니 가장자리 */
+@utility receipt-edge {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 0.4rem), 95% 100%, 90% calc(100% - 0.4rem), 85% 100%, 80% calc(100% - 0.4rem), 75% 100%, 70% calc(100% - 0.4rem), 65% 100%, 60% calc(100% - 0.4rem), 55% 100%, 50% calc(100% - 0.4rem), 45% 100%, 40% calc(100% - 0.4rem), 35% 100%, 30% calc(100% - 0.4rem), 25% 100%, 20% calc(100% - 0.4rem), 15% 100%, 10% calc(100% - 0.4rem), 5% 100%, 0% calc(100% - 0.4rem), 0 calc(100% - 0.4rem));
+}
+
+/* 스크롤바: 색만 종이에 맞추고 굵기는 브라우저 기본(auto)으로 둔다. 얇게 하면 손잡이를 잡기 어렵다.
+   scrollbar-color는 상속되므로 html에만 건다. scrollbar-color가 없는 브라우저(옛 Safari)만 ::-webkit-scrollbar로 칠한다 */
+html {
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--scroll-thumb-hover);
+    background-clip: content-box;
+  }
+}
+
+/* 모바일(<640px) 머리글은 3rem (D70) */
+@media (max-width: 639px) {
+  :root {
+    --head-h: 3rem;
+  }
+}
+
+/* 칠판: hover/focus 시 분필 가루가 날리듯 아주 살짝 흔들린다 (움직임 줄이기면 motion-safe:로 쓰여 재생되지 않는다) */
+@keyframes chalk-shake {
+  20% { rotate: 0.5deg; }
+  50% { rotate: -0.4deg; }
+  80% { rotate: 0.15deg; }
+}

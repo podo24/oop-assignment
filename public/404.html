@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- GitHub Pages는 주소의 저장소 이름에서 대소문자를 가린다. /polyfold/ 처럼 대소문자만 다른 주소는
+         PolyFold 저장소가 아니라 이 사용자 사이트로 와서 404가 되므로, 여기서 정식 주소 /PolyFold/ 로 넘긴다.
+         뒤에 붙은 경로(/en/)·?쿼리·#해시(공유 링크)는 그대로 둔다. -->
+    <script>
+      (function () {
+        var base = "/PolyFold";
+        var path = location.pathname;
+        var m = /^\/polyfold(?=\/|$)/i.exec(path);
+        if (m && m[0] !== base) {
+          document.documentElement.style.visibility = "hidden";
+          location.replace(base + (path.slice(m[0].length) || "/") + location.search + location.hash);
+        }
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>404 — Podo</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f7f4ee;
+        --fg: #1f2433;
+        --muted: #6b6f7b;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14171f;
+          --fg: #ece8df;
+          --muted: #9a9ca5;
+        }
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 0 16px;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+        text-align: center;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 3rem;
+      }
+      p {
+        margin: 4px 0;
+        color: var(--muted);
+      }
+      a {
+        color: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>404</h1>
+      <p>페이지를 찾을 수 없습니다.</p>
+      <p lang="en">Page not found.</p>
+      <p><a href="/">홈으로 · Home</a></p>
+    </main>
+  </body>
+</html>
